@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Kich Hoat Key - ChunChuChe</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ChunChuChe">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+    <style>
+        :root {
+            --bg: #0a0a1a; --card: rgba(255,255,255,0.96); --primary: #667eea;
+            --success: #0d904f; --danger: #d93025; --warning: #f9ab00;
+            --dark: #202124; --gray-100: #f1f3f4; --gray-200: #e8eaed;
+            --gray-300: #dadce0; --gray-500: #9aa0a6; --gray-700: #5f6368;
+            --radius: 12px; --radius-sm: 8px; --radius-lg: 16px; --radius-xl: 20px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg); min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 12px; -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none; user-select: none;
+        }
+        .page {
+            width: 100%; max-width: 440px; background: var(--card);
+            border-radius: var(--radius-xl); overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4); display: none;
+        }
+        .page.active { display: block; }
+        .header {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            padding: 24px 20px; text-align: center; color: #fff;
+        }
+        .header .icon { font-size: 40px; display: block; margin-bottom: 6px; }
+        .header h1 { font-size: 20px; font-weight: 700; }
+        .header p { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+        .body { padding: 18px; }
+        .form-g { margin-bottom: 14px; }
+        .form-g label { display: block; font-size: 12px; font-weight: 600; color: var(--dark); margin-bottom: 5px; }
+        .form-g .req { color: var(--danger); }
+        .input-wrap {
+            display: flex; align-items: center; background: var(--gray-100);
+            border: 2px solid var(--gray-300); border-radius: var(--radius); transition: all 0.2s;
+        }
+        .input-wrap:focus-within { border-color: var(--primary); background: #fff; }
+        .input-wrap .ico { padding: 0 10px; font-size: 16px; color: var(--gray-500); }
+        .input-wrap input {
+            flex: 1; border: none; background: none; padding: 13px 10px 13px 0;
+            font-size: 14px; color: var(--dark); outline: none; font-family: inherit;
+            -webkit-appearance: none; border-radius: 0;
+        }
+        .input-wrap input::placeholder { color: var(--gray-500); }
+        .key-row { display: flex; gap: 6px; }
+        .key-row .input-wrap { flex: 1; }
+        .btn-paste {
+            padding: 0 14px; background: var(--gray-200); border: 2px solid var(--gray-300);
+            border-radius: var(--radius); cursor: pointer; font-size: 18px;
+            display: flex; align-items: center; justify-content: center; min-width: 44px; font-family: inherit;
+        }
+        .btn-paste:active { background: var(--gray-300); transform: scale(0.95); }
+        .btn-main {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff; border: none; border-radius: var(--radius);
+            font-size: 15px; font-weight: 600; cursor: pointer;
+            font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-main:active { transform: scale(0.97); opacity: 0.9; }
+        .btn-main:disabled { opacity: 0.5; }
+        .btn-main .spin {
+            display: none; width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+            border-radius: 50%; animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .btn-main.loading .spin { display: block; }
+        .btn-main.loading .btxt { display: none; }
+        .alert {
+            padding: 12px 14px; border-radius: var(--radius); margin-bottom: 12px;
+            font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+            animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+        .alert-ok { background: #e6f4ea; color: #1e7e34; border: 1px solid #c3e6cb; }
+        .alert-err { background: #fce8e6; color: #c62828; border: 1px solid #f5c6cb; }
+        .alert-warn { background: #fef7e0; color: #e65100; border: 1px solid #ffeeba; }
+        .info-card {
+            background: #f8f9fa; border-radius: var(--radius);
+            padding: 14px; margin-bottom: 14px; border: 1px solid var(--gray-200);
+        }
+        .info-card h3 { font-size: 14px; color: var(--dark); margin-bottom: 6px; }
+        .info-card ul { list-style: none; padding: 0; }
+        .info-card ul li { padding: 4px 0; font-size: 12px; color: var(--gray-700); }
+        .info-card ul li::before { content: '✓'; color: var(--success); font-weight: bold; margin-right: 6px; }
+        .hwid-box {
+            background: #e8eaed; border-radius: var(--radius-sm);
+            padding: 10px 12px; font-size: 10px; font-family: 'Courier New', monospace;
+            color: var(--gray-700); word-break: break-all;
+            cursor: pointer; border: 1px solid var(--gray-300);
+        }
+        .hwid-box:active { background: var(--gray-300); }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+        .badge-on { background: #e6f4ea; color: #0d904f; }
+        .footer { text-align: center; padding: 14px; border-top: 1px solid var(--gray-200); font-size: 10px; color: var(--gray-500); }
+
+        .admin-login-page {
+            width: 100%; max-width: 400px; background: #141428;
+            border-radius: var(--radius-xl); overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.08); display: none;
+        }
+        .admin-login-page.active { display: block; }
+        .admin-login-header {
+            background: linear-gradient(135deg, #0f0c29, #302b63);
+            padding: 20px; text-align: center; color: #fff;
+        }
+        .admin-login-header .icon { font-size: 36px; display: block; margin-bottom: 4px; }
+        .admin-login-header h2 { font-size: 17px; }
+        .admin-login-body { padding: 20px; }
+        .admin-inp {
+            width: 100%; padding: 12px 14px;
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+            border-radius: var(--radius); color: #fff; font-size: 14px;
+            font-family: inherit; outline: none; margin-bottom: 10px;
+            -webkit-appearance: none; text-align: center; letter-spacing: 1px;
+        }
+        .admin-inp::placeholder { color: rgba(255,255,255,0.25); }
+        .btn-admin {
+            width: 100%; padding: 12px; border-radius: var(--radius);
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            border: none; font-family: inherit; margin-bottom: 6px;
+        }
+        .btn-admin:active { transform: scale(0.96); }
+        .btn-login { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+        .btn-back { background: rgba(255,255,255,0.08); color: #fff; }
+
+        .admin-page {
+            width: 100%; max-width: 500px; background: #141428;
+            border-radius: var(--radius-xl); overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.08); display: none;
+        }
+        .admin-page.active { display: block; }
+        .admin-topbar {
+            background: linear-gradient(135deg, #0f0c29, #302b63);
+            padding: 14px 18px; display: flex; justify-content: space-between;
+            align-items: center; color: #fff;
+        }
+        .admin-topbar h2 { font-size: 16px; }
+        .admin-topbar .logout-btn {
+            background: rgba(255,255,255,0.1); border: none; color: #fff;
+            padding: 8px 14px; border-radius: 20px; font-size: 12px;
+            cursor: pointer; font-family: inherit;
+        }
+        .admin-content { padding: 14px; max-height: 80vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .tabs { display: flex; gap: 4px; margin-bottom: 14px; background: rgba(255,255,255,0.04); border-radius: var(--radius); padding: 4px; }
+        .tab {
+            flex: 1; padding: 10px 8px; text-align: center; border-radius: var(--radius-sm);
+            cursor: pointer; font-size: 12px; font-weight: 500;
+            color: rgba(255,255,255,0.5); border: none; background: none; font-family: inherit;
+        }
+        .tab.active { background: rgba(255,255,255,0.1); color: #fff; font-weight: 600; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+        .stat-item {
+            background: rgba(255,255,255,0.04); border-radius: var(--radius);
+            padding: 12px 8px; text-align: center; border: 1px solid rgba(255,255,255,0.06);
+        }
+        .stat-item .num { font-size: 22px; font-weight: 700; color: #fff; }
+        .stat-item .lbl { font-size: 9px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+        .section {
+            background: rgba(255,255,255,0.03); border-radius: var(--radius);
+            padding: 14px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.06);
+        }
+        .section h4 { color: #fff; font-size: 13px; margin-bottom: 10px; }
+        .inp {
+            width: 100%; padding: 11px 12px;
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+            border-radius: var(--radius-sm); color: #fff; font-size: 13px;
+            font-family: inherit; outline: none; margin-bottom: 8px; -webkit-appearance: none;
+        }
+        .sel {
+            width: 100%; padding: 11px 12px;
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+            border-radius: var(--radius-sm); color: #fff; font-size: 13px;
+            font-family: inherit; outline: none; margin-bottom: 8px; -webkit-appearance: none;
+        }
+        .btn {
+            padding: 11px 16px; border-radius: var(--radius-sm);
+            font-size: 13px; font-weight: 600; cursor: pointer;
+            border: none; font-family: inherit; width: 100%; margin-bottom: 6px; text-align: center;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-pri { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+        .btn-ok { background: #28a745; color: #fff; }
+        .btn-del { background: #dc3545; color: #fff; }
+        .btn-sm { padding: 6px 10px; font-size: 10px; width: auto; display: inline-block; }
+        .key-gen-box {
+            background: #000; color: #0f0; padding: 12px;
+            border-radius: var(--radius-sm); font-family: 'Courier New', monospace;
+            font-size: 15px; text-align: center; letter-spacing: 1px;
+            word-break: break-all; margin: 8px 0; border: 1px solid rgba(0,255,0,0.2);
+            -webkit-user-select: text; user-select: text;
+        }
+        .tbl-wrap { overflow-x: auto; }
+        .tbl { width: 100%; border-collapse: collapse; color: #ccc; font-size: 10px; }
+        .tbl th { background: rgba(255,255,255,0.05); padding: 8px 6px; text-align: left; font-weight: 600; color: #fff; font-size: 10px; }
+        .tbl td { padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .tag { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 9px; font-weight: 600; }
+        .tag-used { background: rgba(40,167,69,0.2); color: #28a745; }
+        .tag-free { background: rgba(108,117,125,0.2); color: #adb5bd; }
+        .tag-pro { background: rgba(102,126,234,0.2); color: #667eea; }
+        .loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 10000;
+            display: none; align-items: center; justify-content: center;
+        }
+        .loading-overlay.show { display: flex; }
+        .loading-spinner {
+            width: 40px; height: 40px;
+            border: 4px solid rgba(255,255,255,0.2); border-top-color: #fff;
+            border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        .toast {
+            position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+            z-index: 9999; padding: 10px 18px;
+            background: rgba(0,0,0,0.9); color: #fff;
+            border-radius: 20px; font-size: 12px; font-weight: 500;
+            animation: toastIn 0.3s, toastOut 0.3s 1.8s forwards;
+            pointer-events: none; white-space: nowrap;
+        }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(-16px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+    </style>
+</head>
+<body>
+    <div id="toastBox"></div>
+    <div class="loading-overlay" id="loadingOverlay"><div class="loading-spinner"></div></div>
+
+    <!-- USER PAGE -->
+    <div class="page active" id="userPage">
+        <div class="header">
+            <span class="icon">🔐</span>
+            <h1>Kich Hoat Ban Quyen</h1>
+            <p>Nhap key de mo khoa san pham</p>
+        </div>
+        <div class="body">
+            <div id="alertBox"></div>
+            <div class="info-card" id="infoCard">
+                <h3>🎁 Goi Premium</h3>
+                <ul><li>Tat ca tinh nang cao cap</li><li>Ho tro ky thuat 24/7</li><li>Cap nhat tron doi</li><li>Khong gioi han thiet bi</li></ul>
+            </div>
+            <div class="form-g">
+                <label>🔑 Key kich hoat <span class="req">*</span></label>
+                <div class="key-row">
+                    <div class="input-wrap">
+                        <span class="ico">🎫</span>
+                        <input type="text" id="keyInput" placeholder="Nhap key cua ban..." autocomplete="off" maxlength="100">
+                    </div>
+                    <button class="btn-paste" onclick="pasteKey()">📋</button>
+                </div>
+            </div>
+            <div class="form-g">
+                <label>📦 San pham</label>
+                <div class="input-wrap">
+                    <span class="ico">📦</span>
+                    <select id="productSelect">
+                        <option value="premium">Premium</option><option value="pro">Professional</option>
+                        <option value="basic">Basic</option><option value="enterprise">Enterprise</option>
+                        <option value="ultimate">Ultimate</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-g">
+                <label>💻 Ma thiet bi (HWID)</label>
+                <div class="hwid-box" id="hwidBox" onclick="copyHWID()">Dang tao...</div>
+                <input type="hidden" id="hwidInput">
+            </div>
+            <button class="btn-main" id="activateBtn" onclick="activateKey()">
+                <span class="spin"></span><span class="btxt">🚀 KICH HOAT NGAY</span>
+            </button>
+            <div id="resultBox" style="margin-top:14px;"></div>
+        </div>
+        <div class="footer"><p>© 2024 ChunChuChe. All rights reserved.</p></div>
+    </div>
+
+    <!-- ADMIN LOGIN -->
+    <div class="admin-login-page" id="adminLoginPage">
+        <div class="admin-login-header">
+            <span class="icon">🔐</span><h2>Admin Dang Nhap</h2><p>Nhap mat khau quan tri</p>
+        </div>
+        <div class="admin-login-body">
+            <input type="password" class="admin-inp" id="adminPassInput" placeholder="Nhap mat khau Admin..." autocomplete="off">
+            <button class="btn-admin btn-login" onclick="adminLogin()">🔓 Dang Nhap</button>
+            <button class="btn-admin btn-back" onclick="backToUser()">← Quay lai</button>
+            <div id="adminLoginMsg" style="text-align:center;margin-top:8px;font-size:11px;"></div>
+        </div>
+    </div>
+
+    <!-- ADMIN PAGE -->
+    <div class="admin-page" id="adminPage">
+        <div class="admin-topbar"><h2>⚙️ Admin Panel</h2><button class="logout-btn" onclick="logoutAdmin()">🚪 Thoat</button></div>
+        <div class="admin-content">
+            <div class="stats-row">
+                <div class="stat-item"><div class="num" id="statAllKeys">0</div><div class="lbl">Tong Key</div></div>
+                <div class="stat-item"><div class="num" id="statUsed">0</div><div class="lbl">Da dung</div></div>
+                <div class="stat-item"><div class="num" id="statFree">0</div><div class="lbl">Con trong</div></div>
+                <div class="stat-item"><div class="num" id="statDevices">0</div><div class="lbl">Thiet bi</div></div>
+            </div>
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('gen')">🔑 Tao Key</button>
+                <button class="tab" onclick="switchTab('keys')">📋 Quan Ly Key</button>
+                <button class="tab" onclick="switchTab('devices')">📱 Thiet Bi</button>
+            </div>
+            <div class="tab-content active" id="tabGen">
+                <div class="section">
+                    <h4>✨ Tao Key Kich Hoat Moi</h4>
+                    <select class="sel" id="genProduct">
+                        <option value="premium">Premium</option><option value="pro">Professional</option>
+                        <option value="basic">Basic</option><option value="enterprise">Enterprise</option>
+                        <option value="ultimate">Ultimate</option>
+                    </select>
+                    <select class="sel" id="genExpiry">
+                        <option value="7">7 ngay (Test)</option><option value="30">30 ngay</option>
+                        <option value="90">90 ngay</option><option value="180">180 ngay</option>
+                        <option value="365">1 nam</option><option value="9999">Vinh vien</option>
+                    </select>
+                    <input type="number" class="inp" id="genQty" placeholder="So luong (mac dinh: 1)" value="1" min="1" max="100">
+                    <button class="btn btn-pri" onclick="generateKeys()">✨ Tao Key</button>
+                    <div class="key-gen-box" id="keyGenResult" style="display:none;"></div>
+                    <button class="btn btn-ok" id="btnCopyGen" style="display:none;" onclick="copyGenKeys()">📋 Sao Chep Tat Ca</button>
+                </div>
+            </div>
+            <div class="tab-content" id="tabKeys">
+                <div class="section">
+                    <h4>📋 Danh Sach Key</h4>
+                    <input type="text" class="inp" id="keySearch" placeholder="🔍 Tim key..." oninput="renderKeyTable()">
+                    <select class="sel" id="keyFilter" onchange="renderKeyTable()" style="max-width:120px;">
+                        <option value="all">Tat ca</option><option value="used">Da dung</option><option value="free">Trong</option>
+                    </select>
+                    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Key</th><th>Goi</th><th>Han</th><th>TT</th><th>Xoa</th></tr></thead>
+                    <tbody id="keyTableBody"><tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,0.2);padding:16px;">Dang tai...</td></tr></tbody></table></div>
+                    <button class="btn btn-del" onclick="deleteAllKeys()" style="margin-top:8px;">🗑️ Xoa Tat Ca</button>
+                </div>
+            </div>
+            <div class="tab-content" id="tabDevices">
+                <div class="section">
+                    <h4>📱 Thiet Bi Da Kich Hoat</h4>
+                    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>HWID</th><th>Key</th><th>Goi</th><th>Ngay KH</th><th>Huy</th></tr></thead>
+                    <tbody id="deviceTableBody"><tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,0.2);padding:16px;">Dang tai...</td></tr></tbody></table></div>
+                    <button class="btn btn-del" onclick="deactivateAll()" style="margin-top:8px;">🔓 Huy Tat Ca</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =================================================================
+        // ⚠️ THAY DONG DUOI DAY BANG URL JSONBLOB CUA BAN ⚠️
+        // Buoc 1: Vao https://jsonblob.com
+        // Buoc 2: Dan {"keys":{},"devices":{}} vao o trong
+        // Buoc 3: Nhan nut Save mau xanh
+        // Buoc 4: Copy URL o thanh dia chi (vi du: https://jsonblob.com/api/jsonBlob/abc-123-def)
+        // Buoc 5: Dan URL vao giua 2 dau nhay don o dong duoi day
+        // =================================================================
+        var JSONBLOB_URL = 'https://jsonblob.com/019efcde-a6fa-7664-b6a8-3f778e51a9b6';
+        // =================================================================
+
+        var VIP_KEY = 'QUÂN GAY';
+        var ADMIN_PASSWORD = 'ZERXADMINVIPPRO';
+
+        function rnd(n) {
+            var c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            var r = '';
+            for (var i = 0; i < n; i++) r += c[Math.floor(Math.random()*c.length)];
+            return r;
+        }
+        function hwid() {
+            var h = localStorage.getItem('hwid');
+            if (!h) { h = rnd(4)+'-'+rnd(4)+'-'+rnd(4)+'-'+rnd(4); localStorage.setItem('hwid', h); }
+            return h;
+        }
+        function genKey() { return 'CC-'+rnd(4)+'-'+rnd(4)+'-'+rnd(4)+'-'+rnd(4); }
+        function today() { return new Date().toISOString().split('T')[0]; }
+        function showLoading() { document.getElementById('loadingOverlay').classList.add('show'); }
+        function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+        function toast(msg) {
+            var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+            document.getElementById('toastBox').appendChild(t);
+            setTimeout(function(){ t.remove(); }, 2200);
+        }
+
+        async function getDB() {
+            try {
+                var resp = await fetch(JSONBLOB_URL + '?t=' + Date.now());
+                if (!resp.ok) throw new Error('Loi tai DB');
+                return await resp.json();
+            } catch (e) {
+                toast('⚠️ Dang dung du lieu tam...');
+                return { keys: {}, devices: {} };
+            }
+        }
+
+        async function saveDB(db) {
+            try {
+                var resp = await fetch(JSONBLOB_URL, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(db)
+                });
+                if (!resp.ok) throw new Error('Loi luu DB');
+                return true;
+            } catch (e) {
+                toast('⚠️ Khong luu duoc len server!');
+                return false;
+            }
+        }
+
+        function showUserPage() {
+            document.getElementById('userPage').classList.add('active');
+            document.getElementById('adminLoginPage').classList.remove('active');
+            document.getElementById('adminPage').classList.remove('active');
+            document.getElementById('hwidBox').textContent = hwid();
+            document.getElementById('hwidInput').value = hwid();
+            checkActive();
+        }
+        function showAdminLoginPage() {
+            document.getElementById('userPage').classList.remove('active');
+            document.getElementById('adminLoginPage').classList.add('active');
+            document.getElementById('adminPage').classList.remove('active');
+            document.getElementById('adminPassInput').value = '';
+            document.getElementById('adminLoginMsg').textContent = '';
+            setTimeout(function(){ document.getElementById('adminPassInput').focus(); }, 300);
+        }
+        function showAdminPage() {
+            document.getElementById('userPage').classList.remove('active');
+            document.getElementById('adminLoginPage').classList.remove('active');
+            document.getElementById('adminPage').classList.add('active');
+            refreshAdmin();
+        }
+        function backToUser() {
+            document.getElementById('adminLoginPage').classList.remove('active');
+            document.getElementById('userPage').classList.add('active');
+            document.getElementById('adminPassInput').value = '';
+            document.getElementById('adminLoginMsg').textContent = '';
+            document.getElementById('keyInput').value = '';
+        }
+
+        function pasteKey() {
+            navigator.clipboard.readText().then(function(t) {
+                document.getElementById('keyInput').value = t.trim();
+                toast('📋 Da dan key!');
+            }).catch(function(){ toast('⚠️ Khong the dan'); });
+        }
+        function copyHWID() {
+            navigator.clipboard.writeText(hwid()).then(function(){ toast('✅ Da sao chep HWID!'); });
+        }
+
+        async function activateKey() {
+            var key = document.getElementById('keyInput').value.trim();
+            var btn = document.getElementById('activateBtn');
+            var box = document.getElementById('resultBox');
+            var alertBox = document.getElementById('alertBox');
+
+            if (key.length < 2) {
+                alertBox.innerHTML = '<div class="alert alert-warn">⚠️ Vui long nhap key!</div>';
+                setTimeout(function(){ alertBox.innerHTML = ''; }, 3000);
+                return;
+            }
+            if (key.toUpperCase() === VIP_KEY.toUpperCase()) {
+                document.getElementById('keyInput').value = '';
+                alertBox.innerHTML = ''; box.innerHTML = '';
+                toast('🔐 Chuyen den dang nhap Admin...');
+                showAdminLoginPage();
+                return;
+            }
+
+            alertBox.innerHTML = ''; box.innerHTML = '';
+            btn.disabled = true; btn.classList.add('loading'); showLoading();
+
+            var db = await getDB();
+            var kd = db.keys[key];
+
+            if (!kd) {
+                box.innerHTML = '<div class="alert alert-err">❌ Key khong ton tai!</div>';
+                resetBtn(); hideLoading(); return;
+            }
+            if (kd.used && kd.hwid !== hwid()) {
+                box.innerHTML = '<div class="alert alert-err">❌ Key da dung tren thiet bi khac!</div>';
+                resetBtn(); hideLoading(); return;
+            }
+            if (kd.expiry && new Date(kd.expiry) < new Date()) {
+                box.innerHTML = '<div class="alert alert-err">❌ Key da het han!</div>';
+                resetBtn(); hideLoading(); return;
+            }
+
+            kd.used = true; kd.hwid = hwid(); kd.activatedAt = today();
+            db.devices[hwid()] = {
+                hwid: hwid(), key: key, product: kd.product,
+                expiry: kd.expiry, activatedAt: today()
+            };
+
+            var saved = await saveDB(db);
+            if (!saved) {
+                box.innerHTML = '<div class="alert alert-err">❌ Loi luu du lieu, thu lai!</div>';
+                resetBtn(); hideLoading(); return;
+            }
+
+            localStorage.setItem('active', '1');
+            localStorage.setItem('active_product', kd.product);
+            localStorage.setItem('active_key', key);
+
+            box.innerHTML = '<div class="alert alert-ok">🎉 <strong>Kich hoat thanh cong!</strong><br>Goi: ' + kd.product.toUpperCase() + '<br>Han: ' + (kd.expiry || 'Vinh vien') + '<br><span class="badge badge-on">ACTIVE</span></div>';
+            document.getElementById('infoCard').innerHTML = '<h3>✅ Da Kich Hoat</h3><ul><li>📦 Goi: <strong>' + kd.product.toUpperCase() + '</strong></li><li>📅 Han: <strong>' + (kd.expiry || 'Vinh vien') + '</strong></li><li>💻 HWID: <strong>' + hwid().substring(0,8) + '...</strong></li><li><span class="badge badge-on">DANG HOAT DONG</span></li></ul>';
+            document.getElementById('infoCard').style.borderColor = '#c3e6cb';
+            document.getElementById('infoCard').style.background = '#f0fff4';
+            toast('✅ Kich hoat thanh cong!');
+            document.getElementById('keyInput').value = '';
+            resetBtn(); hideLoading();
+        }
+
+        function resetBtn() {
+            var btn = document.getElementById('activateBtn');
+            btn.disabled = false; btn.classList.remove('loading');
+        }
+
+        async function checkActive() {
+            if (localStorage.getItem('active') !== '1') return;
+            var p = localStorage.getItem('active_product');
+            document.getElementById('infoCard').innerHTML = '<h3>✅ Da Kich Hoat</h3><ul><li>📦 Goi: <strong>' + (p||'').toUpperCase() + '</strong></li><li>💻 HWID: <strong>' + hwid().substring(0,8) + '...</strong></li><li><span class="badge badge-on">DANG HOAT DONG</span></li></ul>';
+            document.getElementById('infoCard').style.borderColor = '#c3e6cb';
+            document.getElementById('infoCard').style.background = '#f0fff4';
+            document.getElementById('resultBox').innerHTML = '<div class="alert alert-ok">✅ San pham dang hoat dong.<br><button onclick="deactivateUser()" style="margin-top:6px;padding:6px 12px;background:#dc3545;color:#fff;border:none;border-radius:6px;font-size:11px;cursor:pointer;">Huy kich hoat</button></div>';
+        }
+
+        async function deactivateUser() {
+            var k = localStorage.getItem('active_key');
+            if (!k) return;
+            showLoading();
+            var db = await getDB();
+            if (db.keys[k]) { db.keys[k].used = false; db.keys[k].hwid = null; db.keys[k].activatedAt = null; }
+            delete db.devices[hwid()];
+            await saveDB(db);
+            localStorage.removeItem('active'); localStorage.removeItem('active_product'); localStorage.removeItem('active_key');
+            hideLoading(); location.reload();
+        }
+
+        function adminLogin() {
+            var pass = document.getElementById('adminPassInput').value.trim();
+            var msg = document.getElementById('adminLoginMsg');
+            if (!pass) { msg.innerHTML = '<span style="color:#f9ab00;">⚠️ Vui long nhap mat khau!</span>'; return; }
+            if (pass === ADMIN_PASSWORD) {
+                msg.innerHTML = '<span style="color:#0d904f;">✅ Dang nhap thanh cong!</span>';
+                toast('✅ Chao mung Admin!');
+                setTimeout(function(){ showAdminPage(); }, 400);
+            } else {
+                msg.innerHTML = '<span style="color:#d93025;">❌ Sai mat khau!</span>';
+                document.getElementById('adminPassInput').value = '';
+            }
+        }
+
+        function switchTab(tab) {
+            var tabs = document.querySelectorAll('.tab');
+            var contents = document.querySelectorAll('.tab-content');
+            for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+            for (var j = 0; j < contents.length; j++) contents[j].classList.remove('active');
+            if (tab === 'gen') { tabs[0].classList.add('active'); document.getElementById('tabGen').classList.add('active'); }
+            else if (tab === 'keys') { tabs[1].classList.add('active'); document.getElementById('tabKeys').classList.add('active'); renderKeyTable(); }
+            else { tabs[2].classList.add('active'); document.getElementById('tabDevices').classList.add('active'); renderDeviceTable(); }
+        }
+
+        async function refreshAdmin() {
+            showLoading();
+            var db = await getDB();
+            window._db = db;
+            var keys = Object.values(db.keys);
+            var devices = Object.values(db.devices);
+            document.getElementById('statAllKeys').textContent = keys.length;
+            document.getElementById('statUsed').textContent = keys.filter(function(k){return k.used;}).length;
+            document.getElementById('statFree').textContent = keys.filter(function(k){return !k.used;}).length;
+            document.getElementById('statDevices').textContent = devices.length;
+            renderKeyTable(); renderDeviceTable();
+            hideLoading();
+        }
+
+        async function generateKeys() {
+            var product = document.getElementById('genProduct').value;
+            var days = parseInt(document.getElementById('genExpiry').value);
+            var qty = Math.min(parseInt(document.getElementById('genQty').value) || 1, 100);
+            var expiry = days === 9999 ? null : new Date(Date.now() + days*86400000).toISOString().split('T')[0];
+            
+            showLoading();
+            var db = await getDB();
+            var newKeys = [];
+            for (var i = 0; i < qty; i++) {
+                var key = genKey();
+                db.keys[key] = { key: key, product: product, expiry: expiry, used: false, hwid: null, activatedAt: null, createdAt: today() };
+                newKeys.push(key);
+            }
+            await saveDB(db);
+
+            var box = document.getElementById('keyGenResult');
+            box.style.display = 'block'; box.textContent = newKeys.join('\n');
+            var btnCopy = document.getElementById('btnCopyGen');
+            btnCopy.style.display = 'block'; btnCopy.setAttribute('data-keys', newKeys.join('\n'));
+            toast('✅ Da tao ' + qty + ' key!');
+            refreshAdmin(); hideLoading();
+        }
+
+        function copyGenKeys() {
+            var keys = document.getElementById('btnCopyGen').getAttribute('data-keys');
+            if (keys) navigator.clipboard.writeText(keys).then(function(){ toast('📋 Da sao chep!'); });
+        }
+
+        function renderKeyTable() {
+            var db = window._db || { keys: {} };
+            var keys = Object.values(db.keys);
+            var search = (document.getElementById('keySearch')?.value || '').toLowerCase();
+            var filter = document.getElementById('keyFilter')?.value || 'all';
+            if (search) keys = keys.filter(function(k){ return k.key.toLowerCase().indexOf(search) !== -1; });
+            if (filter === 'used') keys = keys.filter(function(k){ return k.used; });
+            if (filter === 'free') keys = keys.filter(function(k){ return !k.used; });
+            keys.sort(function(a, b){ return (b.createdAt || '').localeCompare(a.createdAt || ''); });
+
+            var tbody = document.getElementById('keyTableBody');
+            if (keys.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,0.2);padding:16px;">Khong tim thay</td></tr>';
+            } else {
+                tbody.innerHTML = keys.map(function(k){
+                    return '<tr><td style="font-family:monospace;font-size:9px;">' + k.key.substring(0,12) + '...</td><td><span class="tag tag-pro">' + k.product + '</span></td><td style="font-size:9px;">' + (k.expiry||'Vinh vien') + '</td><td>' + (k.used?'<span class="tag tag-used">Da dung</span>':'<span class="tag tag-free">Trong</span>') + '</td><td><button class="btn btn-del btn-sm" onclick="deleteKey(\'' + k.key.replace(/'/g,"\\'") + '\')">🗑️</button></td></tr>';
+                }).join('');
+            }
+        }
+
+        function renderDeviceTable() {
+            var db = window._db || { devices: {} };
+            var devices = Object.values(db.devices);
+            devices.sort(function(a, b){ return (b.activatedAt || '').localeCompare(a.activatedAt || ''); });
+            var tbody = document.getElementById('deviceTableBody');
+            if (devices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,0.2);padding:16px;">Chua co thiet bi</td></tr>';
+            } else {
+                tbody.innerHTML = devices.map(function(d){
+                    return '<tr><td style="font-family:monospace;font-size:9px;">' + d.hwid.substring(0,10) + '...</td><td style="font-family:monospace;font-size:9px;">' + (d.key||'').substring(0,10) + '...</td><td><span class="tag tag-pro">' + d.product + '</span></td><td style="font-size:9px;">' + d.activatedAt + '</td><td><button class="btn btn-del btn-sm" onclick="deactivateDevice(\'' + d.hwid.replace(/'/g,"\\'") + '\')">🔓</button></td></tr>';
+                }).join('');
+            }
+        }
+
+        async function deleteKey(key) {
+            if (!confirm('Xoa key: ' + key.substring(0,14) + '...?')) return;
+            showLoading();
+            var db = await getDB();
+            if (db.keys[key] && db.keys[key].hwid) delete db.devices[db.keys[key].hwid];
+            delete db.keys[key];
+            await saveDB(db);
+            refreshAdmin(); hideLoading(); toast('🗑️ Da xoa!');
+        }
+
+        async function deleteAllKeys() {
+            if (!confirm('⚠️ XOA TAT CA?')) return;
+            showLoading();
+            await saveDB({ keys: {}, devices: {} });
+            document.getElementById('keyGenResult').style.display = 'none';
+            document.getElementById('btnCopyGen').style.display = 'none';
+            refreshAdmin(); hideLoading(); toast('🗑️ Da xoa!');
+        }
+
+        async function deactivateDevice(hwidVal) {
+            if (!confirm('Huy thiet bi: ' + hwidVal.substring(0,10) + '...?')) return;
+            showLoading();
+            var db = await getDB();
+            var dev = db.devices[hwidVal];
+            if (dev && dev.key && db.keys[dev.key]) {
+                db.keys[dev.key].used = false;
+                db.keys[dev.key].hwid = null;
+                db.keys[dev.key].activatedAt = null;
+            }
+            delete db.devices[hwidVal];
+            await saveDB(db);
+            refreshAdmin(); hideLoading(); toast('🔓 Da huy!');
+        }
+
+        async function deactivateAll() {
+            if (!confirm('⚠️ HUY TAT CA?')) return;
+            showLoading();
+            var db = await getDB();
+            Object.values(db.devices).forEach(function(d){
+                if (d.key && db.keys[d.key]) {
+                    db.keys[d.key].used = false;
+                    db.keys[d.key].hwid = null;
+                    db.keys[d.key].activatedAt = null;
+                }
+            });
+            db.devices = {};
+            await saveDB(db);
+            refreshAdmin(); hideLoading(); toast('🔓 Da huy!');
+        }
+
+        function logoutAdmin() {
+            document.getElementById('adminPage').classList.remove('active');
+            document.getElementById('userPage').classList.add('active');
+            document.getElementById('keyInput').value = '';
+            document.getElementById('resultBox').innerHTML = '';
+            document.getElementById('alertBox').innerHTML = '';
+            document.getElementById('keyGenResult').style.display = 'none';
+            document.getElementById('btnCopyGen').style.display = 'none';
+            checkActive(); toast('👋 Da thoat Admin');
+        }
+
+        function init() {
+            document.getElementById('hwidBox').textContent = hwid();
+            document.getElementById('hwidInput').value = hwid();
+            checkActive();
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            init();
+            document.getElementById('keyInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') { e.preventDefault(); activateKey(); }
+            });
+            document.getElementById('adminPassInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') { e.preventDefault(); adminLogin(); }
+            });
+        });
+    </script>
+</body>
+</html>
